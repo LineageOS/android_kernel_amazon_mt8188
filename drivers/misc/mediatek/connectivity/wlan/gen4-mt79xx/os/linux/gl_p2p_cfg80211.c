@@ -1036,6 +1036,30 @@ int mtk_p2p_cfg80211_get_station(struct wiphy *wiphy,
 	return i4RetRslt;
 }
 
+static u_int8_t mtk_p2p_is_social_channel(struct ieee80211_channel *prChannel)
+{
+	return prChannel->center_freq == P2P_SOCIAL_CHANNEL_1_FREQ ||
+		prChannel->center_freq == P2P_SOCIAL_CHANNEL_6_FREQ ||
+		prChannel->center_freq == P2P_SOCIAL_CHANNEL_11_FREQ;
+}
+
+static void mtk_p2p_scan_social_first(struct cfg80211_scan_request *request)
+{
+	struct ieee80211_channel *prChannel;
+	uint32_t u4Idx, u4Social = 0;
+
+	for (u4Idx = 0; u4Idx < request->n_channels; u4Idx++) {
+		prChannel = request->channels[u4Idx];
+		if (!mtk_p2p_is_social_channel(prChannel))
+			continue;
+
+		kalMemMove(&request->channels[u4Social + 1],
+			&request->channels[u4Social],
+			(u4Idx - u4Social) * sizeof(prChannel));
+		request->channels[u4Social++] = prChannel;
+	}
+}
+
 int mtk_p2p_cfg80211_scan(struct wiphy *wiphy,
 		struct cfg80211_scan_request *request)
 {
@@ -1086,6 +1110,8 @@ int mtk_p2p_cfg80211_scan(struct wiphy *wiphy,
 		}
 
 		prP2pGlueDevInfo->prScanRequest = request;
+
+		mtk_p2p_scan_social_first(request);
 
 		/* Should find out why the n_channels so many? */
 		if (request->n_channels > MAXIMUM_OPERATION_CHANNEL_LIST) {

@@ -69,6 +69,10 @@
 #define P2P_CHNL_HOLD_TIME_MS		5000
 #define P2P_DEFAULT_LISTEN_CHANNEL                   1
 
+#define P2P_SOCIAL_CHANNEL_1_FREQ                    2412
+#define P2P_SOCIAL_CHANNEL_6_FREQ                    2437
+#define P2P_SOCIAL_CHANNEL_11_FREQ                   2462
+
 #if (CFG_SUPPORT_DFS_MASTER == 1)
 #define P2P_AP_CAC_WEATHER_CHNL_HOLD_TIME_MS (600*1000)
 #endif
